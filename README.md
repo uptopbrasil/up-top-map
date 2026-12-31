@@ -6,10 +6,15 @@ PWA instalável, gratuito, sem chave e sem faturamento.
 ## O que tem
 
 - **Mapa limpo em tela cheia**, logo Up Top Map e busca “Para onde você vai?” no topo.
-- **GPS com seta vermelha de rumo**: gira conforme a direção do movimento; alvo ◎ bem no
-  canto inferior esquerdo recentraliza.
-- **Busca de destino** para todo o Brasil (Nominatim/OpenStreetMap), com sugestões ao digitar.
+- **GPS mundial em tempo real**: ponto instantâneo (`maximumAge: 0`, posição contínua de
+  alta precisão), seta vermelha de rumo com pulso, velocidade (km/h), precisão (±m),
+  rumo em graus e última atualização segundo a segundo; alvo ◎ recentraliza e segue você.
+- **Vínculo externo com o sistema Up Top Brasil**: botão “Abrir Up Top Corridas” e
+  “Compartilhar destino” enviam destino/coordenadas por link somente quando o usuário
+  toca — o Up Top Map continua aplicativo separado, não anexado dentro do Corridas.
+- **Busca de destino mundial** (Nominatim/OpenStreetMap, sem restringir país), com sugestões ao digitar.
 - **Rota azul pelas vias** (OSRM público gratuito), com distância e tempo estimado;
+  se sair da rota (desvio acima de 60 m), recalcula sozinha a partir do ponto atual;
   se o OSRM falhar, mostra linha reta.
 - **Pontos comerciais perto de você** (raio de 3 km, dados abertos OpenStreetMap via Overpass):
   restaurantes, mercados, farmácias, postos, bancos e hotéis, só com ícone no mapa;

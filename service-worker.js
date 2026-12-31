@@ -1,6 +1,6 @@
 /* Up Top Map — service worker do aplicativo separado.
    Guarda só a casca do app; tiles/dados do mapa vêm da rede (dados abertos). */
-const CACHE = "up-top-map-v1";
+const CACHE = "up-top-map-v2";
 const CASCA = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {

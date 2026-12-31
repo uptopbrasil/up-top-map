@@ -13,9 +13,19 @@ PWA instalável, gratuito, sem chave e sem faturamento. **Livre para todos os p�
   “Compartilhar destino” enviam destino/coordenadas por link somente quando o usuário
   toca — o Up Top Map continua aplicativo separado, não anexado dentro do Corridas.
 - **Busca de destino mundial** (Nominatim/OpenStreetMap, sem restringir país), com sugestões ao digitar.
-- **Rota azul pelas vias** (OSRM público gratuito), com distância e tempo estimado;
-  se sair da rota (desvio acima de 60 m), recalcula sozinha a partir do ponto atual;
-  se o OSRM falhar, mostra linha reta.
+- **Botão grande “🧭 Rotas” sempre visível** na folha inferior: sem destino, abre a
+  busca; com destino e GPS, carrega a rota pelas vias (OSRM público gratuito, com
+  **servidor reserva** `routing.openstreetmap.de` se o principal falhar), mostra
+  **opções de rota** quando houver alternativas, **distância, tempo estimado e
+  instruções passo a passo** em português, e o botão **“▶ Iniciar navegação”**
+  segue o GPS ao vivo mostrando quanto falta, a próxima manobra e a hora de
+  chegada (com voz opcional do aparelho). Se sair da rota (desvio acima de 60 m),
+  recalcula sozinha a partir do ponto atual; se todos os servidores falharem,
+  mostra linha reta avisando.
+- **Vínculo livre com o Google Maps**: botão “🗺️ Abrir Google Maps” abre a URL
+  oficial pública de direções (`google.com/maps/dir/?api=1`) já com origem (GPS
+  atual) e destino, somente por toque do usuário — sem copiar dados do Google,
+  sem chave de API e sem pagamento.
 - **Obstáculos da via** (dados abertos OpenStreetMap via Overpass, quando cadastrados):
   lombada, semáforo, obra na via, via interditada/acesso fechado, buraco/perigo,
   cruzamento (inclusive passagem de nível), pedágio e radar/fiscalização de velocidade.
@@ -23,8 +33,10 @@ PWA instalável, gratuito, sem chave e sem faturamento. **Livre para todos os p�
   longo da rota, e alerta na folha inferior quando há obstáculo próximo na rota.
   Obra/interdição/buraco temporários só aparecem se estiverem cadastrados no mapa aberto.
 - **Pontos comerciais perto de você** (raio de 3 km, dados abertos OpenStreetMap via Overpass):
-  restaurantes, mercados, farmácias, postos, bancos e hotéis, só com ícone no mapa;
-  tocar mostra nome, distância e botão “Traçar rota”.
+  restaurantes, mercados, farmácias, postos, bancos e hotéis, só com ícone no mapa —
+  **miniatura discreta quando o mapa está longe** (poucos pontos, pequenos e
+  semitransparentes) e **crescem/nítidos conforme o zoom aproxima**; tocar mostra
+  nome, distância e botão “Rotas”.
 - **Mapa / Satélite / 3D**: Mapa OpenStreetMap, Satélite Esri World Imagery com nomes,
   3D OpenFreeMap Liberty + MapLibre GL com prédios e câmera inclinada.
 - **Instalável**: manifesto + service worker; botão “⬇ Instalar aplicativo” quando o
@@ -36,13 +48,15 @@ PWA instalável, gratuito, sem chave e sem faturamento. **Livre para todos os p�
 |---|---|
 | Mapa, pontos comerciais e obstáculos da via | OpenStreetMap (Overpass) — © OpenStreetMap contributors |
 | Busca de endereços | Nominatim (OpenStreetMap) |
-| Rota | OSRM público |
+| Rota e instruções | OSRM público (+ servidor reserva OpenStreetMap.de) |
+| Abrir no Google Maps | URL oficial pública de direções, só por toque do usuário (sem chave/dados copiados) |
 | Satélite | Esri World Imagery |
 | 3D | OpenFreeMap / OpenMapTiles |
 
-Nenhum dado é copiado do Google ou do Waze. Pontos cadastrados no Google só entrariam
-com chave oficial do Google Maps Platform (exige concluir faturamento/cartão) — não
-ativado, por decisão de manter tudo gratuito por enquanto.
+Nenhum dado é copiado do Google ou do Waze. O Google Maps é apenas um link externo
+oficial e gratuito aberto pelo usuário; pontos cadastrados no Google dentro do
+Up Top Map só entrariam com chave oficial do Google Maps Platform (exige concluir
+faturamento/cartão) — não ativado, por decisão de manter tudo gratuito por enquanto.
 
 ## Como testar localmente
 

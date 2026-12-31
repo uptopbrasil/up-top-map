@@ -1,7 +1,7 @@
 # Up Top Map — aplicativo separado
 
 Mapa GPS próprio da Up Top, **separado** do aplicativo de corridas (não anexado a ele).
-PWA instalável, gratuito, sem chave e sem faturamento.
+PWA instalável, gratuito, sem chave e sem faturamento. **Livre para todos os públicos: sem login, sem senha e sem cadastro para usar.**
 
 ## O que tem
 
@@ -16,6 +16,12 @@ PWA instalável, gratuito, sem chave e sem faturamento.
 - **Rota azul pelas vias** (OSRM público gratuito), com distância e tempo estimado;
   se sair da rota (desvio acima de 60 m), recalcula sozinha a partir do ponto atual;
   se o OSRM falhar, mostra linha reta.
+- **Obstáculos da via** (dados abertos OpenStreetMap via Overpass, quando cadastrados):
+  lombada, semáforo, obra na via, via interditada/acesso fechado, buraco/perigo,
+  cruzamento (inclusive passagem de nível), pedágio e radar/fiscalização de velocidade.
+  Ícones no mapa com botão ⚠️ Obstáculos para ligar/desligar, busca perto de você e ao
+  longo da rota, e alerta na folha inferior quando há obstáculo próximo na rota.
+  Obra/interdição/buraco temporários só aparecem se estiverem cadastrados no mapa aberto.
 - **Pontos comerciais perto de você** (raio de 3 km, dados abertos OpenStreetMap via Overpass):
   restaurantes, mercados, farmácias, postos, bancos e hotéis, só com ícone no mapa;
   tocar mostra nome, distância e botão “Traçar rota”.
@@ -28,7 +34,7 @@ PWA instalável, gratuito, sem chave e sem faturamento.
 
 | Recurso | Fonte |
 |---|---|
-| Mapa e pontos comerciais | OpenStreetMap (Overpass) — © OpenStreetMap contributors |
+| Mapa, pontos comerciais e obstáculos da via | OpenStreetMap (Overpass) — © OpenStreetMap contributors |
 | Busca de endereços | Nominatim (OpenStreetMap) |
 | Rota | OSRM público |
 | Satélite | Esri World Imagery |

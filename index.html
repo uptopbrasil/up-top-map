@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Up Top Map — mapa GPS mundial em tempo real, com localização instantânea, busca de destino, rota que recalcula no desvio e pontos comerciais de dados abertos.">
+<meta name="description" content="Up Top Map — mapa GPS mundial em tempo real, livre para todos sem login e sem senha, com localização instantânea, busca de destino, rota que recalcula no desvio, pontos comerciais e obstáculos da via de dados abertos.">
 <title>Up Top Map</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -40,9 +40,9 @@
   #filtros button{flex:0 0 auto;border:0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.25);cursor:pointer}
   #filtros button.ativo{background:#2f7bff;color:#fff}
   /* alvo localização: canto inferior esquerdo */
-  #alvo{position:fixed;left:14px;bottom:calc(226px + env(safe-area-inset-bottom));z-index:1000;width:56px;height:56px;border-radius:50%;border:3px solid transparent;background:#fff;font-size:26px;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
+  #alvo{position:fixed;left:14px;bottom:calc(266px + env(safe-area-inset-bottom));z-index:1000;width:56px;height:56px;border-radius:50%;border:3px solid transparent;background:#fff;font-size:26px;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
   #alvo.seguindo{border-color:#2f7bff;color:#2f7bff}
-  #instalar{position:fixed;right:14px;bottom:calc(226px + env(safe-area-inset-bottom));z-index:1000;border:0;border-radius:999px;background:#000;color:#fff;padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;display:none}
+  #instalar{position:fixed;right:14px;bottom:calc(266px + env(safe-area-inset-bottom));z-index:1000;border:0;border-radius:999px;background:#000;color:#fff;padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer;display:none}
   /* folha inferior */
   #folha{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 24px rgba(0,0,0,.25);padding:14px 18px calc(14px + env(safe-area-inset-bottom))}
   #folha .puxador{width:44px;height:5px;border-radius:99px;background:#d5dbe4;margin:0 auto 10px}
@@ -67,9 +67,13 @@
   @keyframes pulso{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.7);opacity:0}}
   .setaRumo svg{width:100%;height:100%;transition:transform .35s linear}
   .pontoComercial{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #2f7bff;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .obstaculoVia{width:32px;height:32px;border-radius:10px;background:#fff7d6;border:2px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .obstaculoVia.perigo{background:#ffe4e6;border-color:#e01f26}
+  #livre{margin-top:9px;text-align:center;font-size:12px;font-weight:700;color:#14532d;background:#e7f6ec;border-radius:999px;padding:6px 10px}
+  #alertaVia{display:none;margin-top:9px;text-align:center;font-size:14px;font-weight:800;color:#7c2d12;background:#fff7d6;border:1px solid #f59e0b;border-radius:14px;padding:9px 10px}
   .destinoPin{font-size:34px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
   .popupIr{display:inline-block;margin-top:8px;background:#2f7bff;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer}
-  #credito{position:fixed;right:8px;bottom:calc(212px + env(safe-area-inset-bottom));z-index:998;font-size:9px;color:#445;background:rgba(255,255,255,.7);padding:2px 6px;border-radius:6px}
+  #credito{position:fixed;right:8px;bottom:calc(252px + env(safe-area-inset-bottom));z-index:998;font-size:9px;color:#445;background:rgba(255,255,255,.7);padding:2px 6px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -98,6 +102,7 @@
   <button data-filtro="posto">⛽ Postos</button>
   <button data-filtro="banco">🏦 Bancos</button>
   <button data-filtro="hotel">🏨 Hotéis</button>
+  <button id="toggleObstaculos" class="ativo" aria-pressed="true">⚠️ Obstáculos</button>
 </nav>
 
 <button id="alvo" title="Minha localização" aria-label="Minha localização">◎</button>
@@ -115,6 +120,8 @@
     <div><b id="atualizado">—</b><span>atualizado</span></div>
   </div>
   <div id="coords">Aguardando coordenadas do GPS…</div>
+  <div id="livre">🆓 Livre para todos os públicos · sem login e sem senha</div>
+  <div id="alertaVia" aria-live="polite"></div>
   <div id="vinculo">
     <a id="abrirCorridas" href="https://up-top-brasil.onrender.com/passageiro" target="_blank" rel="noopener">🚗 Abrir Up Top Corridas</a>
     <button id="compartilhar" type="button">↗ Compartilhar destino</button>
@@ -134,6 +141,9 @@
    compartilhamento de destino/coordenadas por toque do usuário, sem anexar dentro do Corridas.
    Mapa/pontos: OpenStreetMap (Overpass). Busca: Nominatim. Rota: OSRM público.
    Satélite: Esri World Imagery. 3D: OpenFreeMap Liberty + MapLibre GL.
+   Livre para todos os públicos: sem login, sem senha e sem cadastro para usar.
+   Obstáculos da via vêm de dados abertos OpenStreetMap/Overpass quando cadastrados:
+   lombada, semáforo, obra, interdição, buraco/perigo, cruzamento, pedágio e radar.
    Sem dados copiados de Google/Waze; Google só entraria com chave oficial própria. */
 
 const $ = (id) => document.getElementById(id);
@@ -164,6 +174,10 @@ let pontos = [];          // pontos comerciais carregados
 let camadaPontos = L.layerGroup().addTo(mapa);
 let filtroAtual = "todos";
 let ultimoCentroPontos = null;
+let obstaculos = [];      // obstáculos da via (dados abertos OSM)
+let camadaObstaculos = L.layerGroup().addTo(mapa);
+let mostrarObstaculos = true;
+let ultimoCentroObstaculos = null, carregandoObstaculos = false;
 let velocidadeKmh = null, precisaoM = null, ultimaAtualizacao = null;
 let watchId = null, marcador3d = null;
 let rotaCoords = null, rotaDist = null, rotaDur = null;
@@ -264,7 +278,7 @@ function aoReceberGPS(pos) {
     $("alvo").classList.add("seguindo");
     statusEl.textContent = "● GPS ao vivo — você está aqui";
     detalheEl.textContent = "Ponto instantâneo em tempo real. Busque um destino em qualquer lugar do mundo.";
-    carregarPontos();
+    carregarPontos(); carregarObstaculos();
   } else {
     marcadorEu.setLatLng(eu).setIcon(iconeSeta());
     circuloPrecisao.setLatLng(eu).setRadius(pos.coords.accuracy || 30);
@@ -278,6 +292,8 @@ function aoReceberGPS(pos) {
   }
   atualizarPainelGPS();
   if (!ultimoCentroPontos || distancia(ultimoCentroPontos, eu) > 1200) carregarPontos();
+  if (!ultimoCentroObstaculos || distancia(ultimoCentroObstaculos, eu) > 1200) carregarObstaculos();
+  atualizarAlertaVia();
   // saiu da rota: recalcula sozinho a partir do ponto atual (com espera mínima)
   if (destino && rotaCoords && !recalculando && Date.now() - ultimoRecalculo > 12000 && desvioDaRota() > 60) {
     detalheEl.textContent = "Você saiu da rota — recalculando a partir da sua posição atual…";
@@ -358,6 +374,7 @@ function escolherDestino(d) {
 }
 $("limpar").addEventListener("click", () => {
   destino = null; rotaCoords = null; rotaDist = null; rotaDur = null;
+  obstaculos.forEach((o) => { o.distRota = null; }); atualizarAlertaVia();
   if (marcadorDestino) marcadorDestino.remove();
   if (linhaRota) linhaRota.remove();
   atualizarVinculo();
@@ -398,6 +415,7 @@ async function tracarRota(opcoes = {}) {
   detalheEl.textContent = (opcoes.recalculo ? "Rota recalculada: " : "") + fmtKm(dist) +
     (dur ? " · cerca de " + fmtMin(dur) + " de carro" : " em linha reta") + " · toque ◎ para seguir ao vivo";
   recalculando = false;
+  calcularDistanciaObstaculosRota(); atualizarAlertaVia(); carregarObstaculos(true);
   atualizarPainelGPS();
 }
 
@@ -480,6 +498,130 @@ $("filtros").addEventListener("click", (e) => {
   filtroAtual = b.dataset.filtro;
   document.querySelectorAll("#filtros button").forEach((x) => x.classList.toggle("ativo", x === b));
   desenharPontos();
+});
+
+
+/* ---------- obstáculos da via (Overpass / OpenStreetMap, dados abertos) ----------
+   Só aparece o que estiver cadastrado no OpenStreetMap; obra/interdição/buraco
+   temporários podem não estar no mapa aberto. Sem copiar Google/Waze. */
+const TIPOS_OBSTACULO = {
+  lombada:     { icone: "⛰️", rotulo: "Lombada" },
+  semaforo:    { icone: "🚦", rotulo: "Semáforo" },
+  obra:        { icone: "🚧", rotulo: "Obra na via" },
+  interdicao:  { icone: "⛔", rotulo: "Via interditada / acesso fechado" },
+  perigo:      { icone: "⚠️", rotulo: "Buraco / perigo na via" },
+  cruzamento:  { icone: "✖️", rotulo: "Cruzamento" },
+  pedagio:     { icone: "🛂", rotulo: "Pedágio" },
+  radar:       { icone: "📸", rotulo: "Radar / fiscalização de velocidade" }
+};
+function tipoObstaculo(tags) {
+  if (!tags) return null;
+  if (tags.highway === "speed_camera" || tags.enforcement === "maxspeed") return "radar";
+  if (tags.barrier === "toll_booth" || tags.highway === "toll_gantry" || tags.toll === "yes") return "pedagio";
+  if (tags.highway === "construction" || tags.construction || tags.roadwork === "yes" ||
+      tags.hazard === "construction" || tags.highway === "proposed") return "obra";
+  if ((tags.access === "no" || tags.motor_vehicle === "no" || tags.vehicle === "no") && tags.highway) return "interdicao";
+  if (tags.barrier && ["gate","block","bollard","lift_gate","swing_gate"].includes(tags.barrier) && tags.access === "no") return "interdicao";
+  if (tags.hazard || tags.traffic_calming === "rumble_strip" && tags.hazard) return "perigo";
+  if (tags.traffic_calming) return "lombada"; // bump/hump/table/choker etc. no OSM
+  if (tags.highway === "traffic_signals") return "semaforo";
+  if (tags.railway === "level_crossing" || tags.highway === "crossing" || tags.crossing) return "cruzamento";
+  return null;
+}
+function amostrasRota() {
+  if (!rotaCoords || rotaCoords.length < 2) return [];
+  const amostras = [];
+  let acumulado = 0, anterior = { lat: rotaCoords[0][0], lng: rotaCoords[0][1] };
+  amostras.push(anterior);
+  for (let i = 1; i < rotaCoords.length && amostras.length < 12; i++) {
+    const atual = { lat: rotaCoords[i][0], lng: rotaCoords[i][1] };
+    acumulado += distancia(anterior, atual); anterior = atual;
+    if (acumulado >= 2000) { amostras.push(atual); acumulado = 0; }
+  }
+  const fim = { lat: rotaCoords[rotaCoords.length - 1][0], lng: rotaCoords[rotaCoords.length - 1][1] };
+  if (distancia(amostras[amostras.length - 1], fim) > 300) amostras.push(fim);
+  return amostras.slice(0, 12);
+}
+async function carregarObstaculos(daRota) {
+  if (!eu || carregandoObstaculos) return;
+  carregandoObstaculos = true;
+  ultimoCentroObstaculos = { ...eu };
+  const centros = [{ ...eu }, ...(daRota ? amostrasRota() : [])];
+  const perto = centros.map((c) => `${c.lat},${c.lng}`).join(",");
+  const raio = daRota && centros.length > 1 ? 1500 : 3000;
+  const q = `[out:json][timeout:25];(
+    nwr["traffic_calming"](around:${raio},${perto});
+    nwr["highway"~"traffic_signals|construction|speed_camera|crossing|toll_gantry"](around:${raio},${perto});
+    nwr["construction"](around:${raio},${perto});
+    nwr["hazard"](around:${raio},${perto});
+    nwr["railway"="level_crossing"](around:${raio},${perto});
+    nwr["barrier"="toll_booth"](around:${raio},${perto});
+    way["highway"]["access"="no"](around:${raio},${perto});
+    way["highway"]["motor_vehicle"="no"](around:${raio},${perto});
+  );out center 160;`;
+  try {
+    const resp = await fetch("https://overpass-api.de/api/interpreter", {
+      method: "POST", body: "data=" + encodeURIComponent(q),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" }
+    });
+    const dados = await resp.json();
+    const vistos = new Set();
+    obstaculos = (dados.elements || []).map((el) => {
+      const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+      const tipo = tipoObstaculo(el.tags);
+      if (lat == null || lng == null || !tipo) return null;
+      const chave = tipo + "@" + lat.toFixed(5) + "," + lng.toFixed(5);
+      if (vistos.has(chave)) return null;
+      vistos.add(chave);
+      return { lat, lng, tipo, nome: el.tags.name || "", dist: distancia(eu, { lat, lng }), distRota: null };
+    }).filter(Boolean).sort((a, b) => a.dist - b.dist).slice(0, 120);
+    calcularDistanciaObstaculosRota();
+    desenharObstaculos();
+    atualizarAlertaVia();
+  } catch { /* Overpass fora do ar: mapa continua sem obstáculos */ }
+  carregandoObstaculos = false;
+}
+function calcularDistanciaObstaculosRota() {
+  if (!rotaCoords || rotaCoords.length < 2) return;
+  for (const o of obstaculos) {
+    let menor = Infinity;
+    for (let i = 0; i < rotaCoords.length - 1; i++) menor = Math.min(menor, distanciaAteSegmento(o, rotaCoords[i], rotaCoords[i + 1]));
+    o.distRota = menor;
+  }
+}
+function desenharObstaculos() {
+  camadaObstaculos.clearLayers();
+  if (!mostrarObstaculos) return;
+  for (const o of obstaculos.slice(0, 80)) {
+    const t = TIPOS_OBSTACULO[o.tipo];
+    const perigo = ["obra","interdicao","perigo"].includes(o.tipo) ? " perigo" : "";
+    L.marker(o, {
+      icon: L.divIcon({ className: "", iconSize: [32, 32], iconAnchor: [16, 16],
+        html: `<div class="obstaculoVia${perigo}" title="${t.rotulo}">${t.icone}</div>` })
+    }).addTo(camadaObstaculos).bindPopup(
+      `<b>${t.icone} ${t.rotulo}</b>${o.nome ? "<br>" + o.nome.replace(/[<>&"]/g, "") : ""}<br>${fmtKm(o.dist)} daqui` +
+      (o.distRota != null && o.distRota <= 100 ? "<br>Na sua rota / bem perto dela" : "") +
+      `<br><small>Dado aberto OpenStreetMap — confira na via.</small>`);
+  }
+}
+function atualizarAlertaVia() {
+  const caixa = $("alertaVia");
+  if (!caixa || !eu || !mostrarObstaculos || !obstaculos.length) { if (caixa) caixa.style.display = "none"; return; }
+  for (const o of obstaculos) o.dist = distancia(eu, o);
+  const candidatos = obstaculos
+    .filter((o) => rotaCoords ? (o.distRota != null && o.distRota <= 100 && o.dist <= 800) : o.dist <= 300)
+    .sort((a, b) => a.dist - b.dist);
+  if (!candidatos.length) { caixa.style.display = "none"; return; }
+  const o = candidatos[0], t = TIPOS_OBSTACULO[o.tipo];
+  caixa.textContent = `${t.icone} Atenção: ${t.rotulo.toLowerCase()} a ${fmtKm(o.dist)}${rotaCoords ? " na rota" : ""}`;
+  caixa.style.display = "block";
+}
+$("toggleObstaculos").addEventListener("click", () => {
+  mostrarObstaculos = !mostrarObstaculos;
+  $("toggleObstaculos").classList.toggle("ativo", mostrarObstaculos);
+  $("toggleObstaculos").setAttribute("aria-pressed", String(mostrarObstaculos));
+  desenharObstaculos(); atualizarAlertaVia();
+  if (mostrarObstaculos && eu && !obstaculos.length) carregarObstaculos(!!rotaCoords);
 });
 
 /* ---------- Mapa / Satélite / 3D ---------- */
